@@ -50,4 +50,19 @@ test.describe('Catalogo de cuidadores', () => {
     })
   })
 
+  test('una búsqueda sin coincidencias muestra el estado vacío', async ({ page }) => {
+    await test.step('PREPARAR: abrir el catálogo', async () => {
+      await explorar.abrir()
+    })
+    await test.step('HACER: buscar un nombre inexistente', async () => {
+      await explorar.buscar('sin-coincidencias-qa-123')
+    })
+    await test.step('COMPROBAR: no hay cuidadores y aparece el aviso', async () => {
+      const aviso = page.getByText('No encontramos cuidadores con esos filtros.', { exact: true })
+      await expect(explorar.tarjetasCuidador).toHaveCount(0)
+      await expect(aviso).toBeVisible()
+      await capturar(page, aviso, 'Catálogo: estado sin coincidencias')
+    })
+  })
+
 })

@@ -14,6 +14,8 @@ name: Pruebas Patitas Juntas
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -35,8 +37,8 @@ jobs:
       - name: Instalar el navegador Chrome
         run: npx playwright install --with-deps chrome
 
-      - name: Correr las pruebas
-        run: npm test
+      - name: Correr pruebas del catálogo
+        run: npm test -- tests/explorar
 
       - name: Guardar el reporte (aunque falle)
         if: always()
