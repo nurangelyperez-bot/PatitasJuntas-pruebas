@@ -18,9 +18,10 @@ class PortadaPage {
     this.enlaceExplorar = page.getByTestId('explorar-cuidadores')  // enlace del menu "Explorar cuidadores"
     this.tarjetasDestacadas = page.getByTestId('cuidador-card')    // tarjetas de cuidadores destacados
     this.avisoLegal = page.getByText(/solo un punto de encuentro/) // texto del aviso legal (pie)
+  }
 
-    // Texto que aparece en la pestana del navegador.
-    this.tituloPestana = 'Patitas Juntas | Cuidado que se siente como hogar'
+  async explorarCuidadores() {
+    await this.enlaceExplorar.click()
   }
 
   // --- ACCIONES de la portada ---

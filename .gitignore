@@ -5,3 +5,9 @@ node_modules/
 reportes/
 playwright-report/
 test-results/
+
+.env
+.env.*
+!.env.example
+playwright/.auth/
+evidencias/

@@ -10,6 +10,7 @@ class PerfilPage {
     this.page = page
 
     // --- DIRECCIONES (selectores) del perfil ---
+    this.confirmacion = page.getByText('Solicitud enviada correctamente')
     // El formulario completo de solicitud (tiene data-test="solicitud-servicio").
     this.formSolicitud = page.getByTestId('solicitud-servicio')
 

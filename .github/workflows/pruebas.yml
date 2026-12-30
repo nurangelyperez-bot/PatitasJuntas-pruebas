@@ -38,11 +38,11 @@ jobs:
         run: npx playwright install --with-deps chrome
 
       - name: Correr pruebas del catálogo
-        run: npm test -- tests/explorar
+        run: npm test -- tests/ui/explorar.spec.js
 
       - name: Guardar el reporte (aunque falle)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: reporte-playwright
-          path: reportes/
+          path: reportes/html/
