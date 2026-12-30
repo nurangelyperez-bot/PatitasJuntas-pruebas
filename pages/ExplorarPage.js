@@ -11,7 +11,14 @@ class ExplorarPage {
     // --- DIRECCIONES (selectores) del catalogo ---
     this.campoBuscar = page.getByPlaceholder('Buscar por nombre o comuna') // cuadro de busqueda
     this.tarjetasCuidador = page.getByTestId('cuidador-card')              // tarjetas del catalogo
-    this.enlacesVerPerfil = page.getByTestId('ver-perfil')                 // "Ver perfil" de cada tarjeta
+    this.sinResultados = page.getByText('No encontramos cuidadores con esos filtros.', { exact: true })
+    this.contador = page.getByText(/^\d+ cuidadores? encontrados?$/)
+  }
+
+  tarjetaDe(nombre) {
+    return this.tarjetasCuidador.filter({
+      has: this.page.getByRole('heading', { name: nombre, exact: true })
+    })
   }
 
   // --- ACCIONES del catalogo ---

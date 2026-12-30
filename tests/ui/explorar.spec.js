@@ -11,7 +11,6 @@
 const { test, expect } = require('@playwright/test')
 const { PortadaPage } = require('../../pages/PortadaPage')
 const { ExplorarPage } = require('../../pages/ExplorarPage')
-const { capturar } = require('../../helpers/capturas')
 
 test.describe('Catalogo de cuidadores', () => {
   let portada
@@ -27,13 +26,13 @@ test.describe('Catalogo de cuidadores', () => {
       await portada.abrir()
     })
     await test.step('HACER: clic en "Explorar cuidadores"', async () => {
-      await portada.enlaceExplorar.click()
+      await portada.explorarCuidadores()
     })
     await test.step('COMPROBAR: Maria y su tarifa en pesos', async () => {
-      await expect(explorar.tarjetasCuidador.first()).toBeVisible()
-      await expect(page.getByText('María', { exact: true })).toBeVisible()
-      await expect(page.getByText('$25.000 / día')).toBeVisible()
-      await capturar(page, page.getByText('$25.000 / día'), 'Catalogo OK: Maria con su tarifa de $25.000 / día')
+      await expect(page).toHaveURL(/\/explorar$/)
+      const tarjeta = explorar.tarjetaDe('María')
+      await expect(tarjeta).toBeVisible()
+      await expect(tarjeta).toContainText('$25.000 / día')
     })
   })
 
@@ -45,8 +44,9 @@ test.describe('Catalogo de cuidadores', () => {
       await explorar.buscar('Providencia')
     })
     await test.step('COMPROBAR: queda 1 cuidador', async () => {
-      await expect(page.getByText('1 cuidadores encontrados')).toBeVisible()
-      await capturar(page, page.getByText('1 cuidadores encontrados'), 'Filtro OK: buscar "Providencia" deja 1 cuidador')
+      await expect(explorar.tarjetasCuidador).toHaveCount(1)
+      await expect(explorar.tarjetasCuidador).toContainText('Providencia')
+      await expect(explorar.contador).toHaveText('1 cuidadores encontrados')
     })
   })
 
@@ -58,11 +58,19 @@ test.describe('Catalogo de cuidadores', () => {
       await explorar.buscar('sin-coincidencias-qa-123')
     })
     await test.step('COMPROBAR: no hay cuidadores y aparece el aviso', async () => {
-      const aviso = page.getByText('No encontramos cuidadores con esos filtros.', { exact: true })
       await expect(explorar.tarjetasCuidador).toHaveCount(0)
-      await expect(aviso).toBeVisible()
-      await capturar(page, aviso, 'Catálogo: estado sin coincidencias')
+      await expect(explorar.sinResultados).toBeVisible()
     })
   })
 
+  test('limpiar una búsqueda sin resultados restaura el catálogo', async () => {
+    await explorar.abrir()
+    await expect(explorar.tarjetasCuidador).not.toHaveCount(0)
+    const total = await explorar.tarjetasCuidador.count()
+    await explorar.buscar('sin-coincidencias-qa-123')
+    await expect(explorar.sinResultados).toBeVisible()
+    await explorar.buscar('')
+    await expect(explorar.tarjetasCuidador).toHaveCount(total)
+    await expect(explorar.sinResultados).toBeHidden()
+  })
 })

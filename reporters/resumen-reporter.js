@@ -26,7 +26,7 @@ class ResumenReporter {
     else if (result.status === 'skipped') this.skipped++;
     else this.failed++;
 
-    const marca = result.status === 'passed' ? 'PASO' : 'FALLO';
+    const marca = result.status === 'passed' ? 'PASO' : result.status === 'skipped' ? 'OMITIDA' : 'FALLO';
     this.detalle.push(`   [${marca}] ${test.title}`);
   }
 
@@ -48,7 +48,7 @@ class ResumenReporter {
       '',
       'Reporte visual (con capturas):',
       '  Abre el mas reciente con el comando:  npm run reporte',
-      '  (o abre la carpeta reportes/ mas nueva y su index.html)',
+      '  (o abre reportes/html/index.html)',
       '============================================================',
       '',
     ].join('\n');

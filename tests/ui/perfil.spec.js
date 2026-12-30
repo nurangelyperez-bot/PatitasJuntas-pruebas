@@ -6,7 +6,6 @@
 
 const { test, expect } = require('@playwright/test')
 const { PerfilPage } = require('../../pages/PerfilPage')
-const { capturar } = require('../../helpers/capturas')
 
 test.describe('Perfil del cuidador', () => {
   let perfil
@@ -20,19 +19,20 @@ test.describe('Perfil del cuidador', () => {
   test('el perfil de Maria muestra el formulario de solicitud', async ({ page }) => {
     await test.step('COMPROBAR: el formulario de solicitud es visible', async () => {
       await expect(perfil.formSolicitud).toBeVisible()
-      await expect(page.getByText('Solicitar servicio').first()).toBeVisible()
-      await capturar(page, perfil.formSolicitud, 'Perfil OK: el formulario de solicitud es visible')
+      await expect(perfil.botonSolicitar).toBeVisible()
     })
   })
 
   test('enviar una solicitud completa muestra confirmacion', async ({ page }) => {
     await test.step('HACER: elegir fechas y enviar la solicitud', async () => {
-      await perfil.solicitar('2026-11-10', '2026-11-12')
+      // La demo confirma en el navegador. Evitamos crear solicitudes en el servidor.
+      await page.context().setOffline(true)
+      const hoy = Date.now()
+      const fechaEn = dias => new Date(hoy + dias * 86400000).toISOString().slice(0, 10)
+      await perfil.solicitar(fechaEn(7), fechaEn(9))
     })
     await test.step('COMPROBAR: aparece el aviso de exito', async () => {
-      const aviso = page.getByText('Solicitud enviada correctamente')
-      await expect(aviso).toBeVisible()
-      await capturar(page, aviso, 'Solicitud OK: se mostro el aviso de exito')
+      await expect(perfil.confirmacion).toBeVisible()
     })
   })
 
